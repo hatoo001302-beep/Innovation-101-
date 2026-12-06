@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<!--
+  SmallSteps website: TEMPLATE TO DESIGN YOURSELF
+  How to edit: open this file in VS Code, change things, press Cmd+S to save,
+  then refresh the page in Safari or Chrome to see the change.
+  Look for comments that start with "EDIT" (Cmd+F, type EDIT).
+  Keep everything inside <script> at the bottom as it is, because it makes the phone demo work.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmallSteps</title>  <!-- EDIT: the name shown in the browser tab -->
+<!-- EDIT FONTS (optional): to use a Google Font, pick one at fonts.google.com, click "Get embed code",
+     and paste its <link> line here instead of this comment. Then put its name in section 2 of the CSS below. -->
+<style>
+/* =====================================================================
+   1. YOUR COLOURS: change these hex codes and the whole site updates.
+      Pick colours at https://coolors.co, then paste the codes here.
+   ===================================================================== */
+:root{
+  --page-bg:   #FFFFFF;   /* page background */
+  --text:      #222222;   /* main text */
+  --muted:     #666666;   /* small grey text */
+  --line:      #DDDDDD;   /* borders and dividers */
+  --box-bg:    #F6F6F6;   /* background of boxes (panels) */
+  --accent:    #333333;   /* main brand colour: buttons, headings in tables, app header */
+  --accent-2:  #888888;   /* second colour: "Stage 1" labels, deadline card */
+  --accent-bg: #EEEEEE;   /* soft version of accent: bar chart tracks, highlight boxes */
+  --todo-bg:   #FFF6DC;   /* yellow "To add" boxes. Delete these boxes when you fill them in */
+
+/* =====================================================================
+   2. YOUR FONTS: change the names here. To use a Google Font, also
+      change the <link> line near the top of the file.
+   ===================================================================== */
+  --heading-font: Helvetica, Arial, sans-serif;
+  --body-font:    Helvetica, Arial, sans-serif;
+}
+
+/* =====================================================================
+   3. LAYOUT: you can leave everything below alone. Change it only if
+      you want to adjust sizes or spacing.
+   ===================================================================== */
+*{box-sizing:border-box}
+body{margin:0;background:var(--page-bg);color:var(--text);font-family:var(--body-font);font-size:16px;line-height:1.6;padding:0 16px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--heading-font);line-height:1.2;margin:0}
+h1{font-size:3rem} h2{font-size:2rem} h3{font-size:1.15rem}
+p{margin:0;max-width:65ch}
+a{color:var(--accent)}
+img{max-width:100%;border-radius:8px}
+
+nav.stages{position:sticky;top:0;z-index:5;background:var(--page-bg);border-bottom:1px solid var(--line)}
+nav.stages .wrap{display:flex;gap:4px;overflow-x:auto;padding:10px 0}
+nav.stages a{flex:none;text-decoration:none;color:var(--muted);padding:6px 12px;border-radius:999px;font-size:.9rem}
+nav.stages a:hover{background:var(--accent-bg);color:var(--text)}
+nav.stages a.brand{color:var(--text);font-weight:700}
+
+header.hero{padding:48px 0 32px;display:grid;gap:16px}
+.eyebrow{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lede{font-size:1.2rem;color:var(--muted)}
+.sdgs{display:flex;flex-wrap:wrap;gap:10px}
+.sdg{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border:1px solid var(--line);border-radius:10px;font-weight:600;font-size:.92rem}
+.sdg b{display:grid;place-items:center;width:34px;height:34px;border-radius:6px;color:#fff}
+.sdg.s3 b{background:#4C9F38} .sdg.s4 b{background:#C5192D}  /* official UN SDG colours: keep these */
+
+section.stage{padding:40px 0;border-top:1px solid var(--line);display:grid;gap:20px}
+.stage-head{display:grid;gap:8px}
+.stage-num{font-weight:700;color:var(--accent-2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.grid2>*{min-width:0}
+.panel{background:var(--box-bg);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:12px;align-content:start}
+.todo{background:var(--todo-bg);color:#7A5E10;border:1.5px dashed #C9A33A;border-radius:8px;padding:12px 14px;font-size:.92rem}
+.todo::before{content:"To add: ";font-weight:700}
+ul.clean{margin:0;padding-left:1.1em}
+blockquote{margin:0;padding:4px 0 4px 16px;border-left:3px solid var(--accent-2);font-style:italic}
+blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--muted)}
+.small{font-size:.88rem;color:var(--muted)}
+
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 3.2em;gap:10px;align-items:center;font-size:.9rem}
+.bar .track{height:14px;background:var(--accent-bg);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent)}
+.bar .n{color:var(--muted);text-align:right}
+
+.hmw{font-family:var(--heading-font);font-size:1.6rem;font-weight:600;line-height:1.3;padding:22px;border-radius:10px;background:var(--accent-bg)}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;color:var(--muted)}
+td.k{font-weight:700;color:var(--accent);white-space:nowrap}
+
+/* ---- The phone demo (uses the same colours as above) ---- */
+.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;align-items:start}
+.demo>*{min-width:0}
+.phone{width:min(100%,320px);margin:0 auto;background:#1B1B1F;border-radius:38px;padding:12px}
+.screen{background:#fff;color:#222;border-radius:28px;overflow:hidden;min-height:560px;display:flex;flex-direction:column}
+.app-top{background:var(--accent);color:#fff;padding:22px 18px 14px}
+.app-top small{display:block;font-size:.7rem;letter-spacing:.14em;opacity:.8;font-weight:600}
+.app-top strong{font-size:1.35rem}
+.app-body{padding:16px;display:grid;gap:12px;flex:1;align-content:start;font-size:.9rem}
+.tabs{display:flex;border-top:1px solid #e5e5e5}
+.tabs button{flex:1;border:0;background:#fff;padding:12px 4px;font:600 .75rem var(--body-font);color:#777;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.card{background:var(--accent-bg);border-radius:12px;padding:12px}
+.card.coral{background:var(--accent-2);color:#fff}
+.lbl{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.task{display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.35}
+.task input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;border:2px solid var(--accent);border-radius:5px;margin:0;display:grid;place-items:center;cursor:pointer;background:#fff}
+.task input:checked{background:var(--accent)}
+.task input:checked::after{content:"✓";color:#fff;font-size:13px;font-weight:700}
+.task input:checked+span{color:#999;text-decoration:line-through}
+.progress{height:8px;background:var(--accent-bg);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.btn{border:0;border-radius:999px;padding:11px 14px;font:600 .88rem var(--body-font);cursor:pointer;background:var(--accent);color:#fff;width:100%}
+.btn.soft{background:var(--accent-bg);color:var(--accent)}
+.moods{display:flex;justify-content:space-between;gap:6px}
+.moods button{width:42px;height:42px;border-radius:50%;border:2px solid var(--accent);background:#fff;color:var(--accent);font:700 1rem var(--body-font);cursor:pointer}
+.moods button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.note{font-size:.75rem;color:#777;text-align:center}
+.toast{background:#222;color:#fff;border-radius:10px;padding:10px 12px;font-size:.82rem}
+.breath{width:90px;height:90px;border-radius:50%;background:var(--accent-bg);border:3px solid var(--accent);margin:6px auto;display:grid;place-items:center;font-size:.75rem;color:var(--accent);font-weight:600}
+.breath.run{animation:breathe 8s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.75)}50%{transform:scale(1.1)}}
+.chat{display:grid;gap:10px}
+.bub{max-width:82%;padding:9px 12px;border-radius:14px;background:var(--accent-bg);line-height:1.35}
+.bub.me{justify-self:end;background:var(--accent);color:#fff}
+[hidden]{display:none!important}
+
+footer{padding:40px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+ol.refs{padding-left:1.4em;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<nav class="stages" aria-label="Project sections"><div class="wrap">
+  <a class="brand" href="#top">SmallSteps</a>
+  <a href="#empathise">Empathise</a><a href="#define">Define</a><a href="#ideate">Ideate</a>
+  <a href="#prototype">Prototype</a><a href="#value">Value</a><a href="#reflection">Reflection</a><a href="#ai">AI declaration</a>
+</div></nav>
+
+<div class="wrap">
+<!-- EDIT: your title, intro and SDG badges -->
+<header class="hero" id="top">
+  <span class="eyebrow">CH3G4 Innovation 101 · Innovation Project · Olga Hatossy</span>
+  <h1>SmallSteps</h1>
+  <p class="lede">An AI study planner that turns each new Moodle lecture into three small tasks and breaks every deadline into steps, so students keep up instead of catching up.</p>
+  <div class="sdgs">
+    <span class="sdg s3"><b>3</b>Good health and well-being</span>
+    <span class="sdg s4"><b>4</b>Quality education</span>
+  </div>
+  <!-- EDIT IMAGE (optional): add a picture by saving it in the same folder as this file, then: <img src="my-photo.jpg" alt="describe the picture"> -->
+  <p class="todo">A 2 to 3 sentence summary of the challenge in your own words, plus a link to your 3-minute video if you want to include it.</p>
+</header>
+
+<!-- EMPATHISE: EDIT the text inside each <p>. To change a bar chart, change both style="width:80%" and the "4 of 5" label. -->
+<section class="stage" id="empathise">
+  <div class="stage-head"><span class="stage-num">Stage 1</span><h2>Empathise: what students told me</h2>
+  <p>I started with a hunch that students needed an AI chatbot for stress. Before building anything, I asked them.</p></div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>Pilot survey, then version 2</h3>
+      <p>The first three respondents acted as a pilot. They found some questions confusing or misleading, so I reworded them. I also added questions on course and year, on how often people miss deadlines, on which features would help, and on how comfortable they feel using AI.</p>
+      <p class="todo">Before and after screenshots of the questions you changed.</p>
+    </div>
+    <div class="panel">
+      <h3>Who answered</h3>
+      <p>Five students. The two asked about course and year were both third years, one in Chemistry and one in Biochemistry. This is a small, mostly science-based sample, so I treat the results as early signals rather than proof.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>How stressed during term? (1 to 5)</h3>
+      <div class="bars">
+        <div class="bar"><span>Rated 4</span><span class="track"><span class="fill" style="width:80%;display:block"></span></span><span class="n">4 of 5</span></div>
+        <div class="bar"><span>Rated 3</span><span class="track"><span class="fill" style="width:20%;display:block"></span></span><span class="n">1 of 5</span></div>
+      </div>
+      <p class="small">Average 3.8 out of 5. Nobody rated their stress below 3.</p>
+    </div>
+    <div class="panel">
+      <h3>When is it worst?</h3>
+      <div class="bars">
+        <div class="bar"><span>Deadlines</span><span class="track"><span class="fill" style="width:80%;display:block"></span></span><span class="n">4 of 5</span></div>
+        <div class="bar"><span>Exams</span><span class="track"><span class="fill" style="width:60%;display:block"></span></span><span class="n">3 of 5</span></div>
+        <div class="bar"><span>Job applications</span><span class="track"><span class="fill" style="width:40%;display:block"></span></span><span class="n">2 of 5</span></div>
+        <div class="bar"><span>Labs</span><span class="track"><span class="fill" style="width:0%;display:block"></span></span><span class="n">0 of 5</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>What causes it most? (up to 3)</h3>
+      <div class="bars">
+        <div class="bar"><span>Workload</span><span class="track"><span class="fill" style="width:80%;display:block"></span></span><span class="n">4 of 5</span></div>
+        <div class="bar"><span>Procrastinating</span><span class="track"><span class="fill" style="width:80%;display:block"></span></span><span class="n">4 of 5</span></div>
+        <div class="bar"><span>Unclear expectations</span><span class="track"><span class="fill" style="width:40%;display:block"></span></span><span class="n">2 of 5</span></div>
+        <div class="bar"><span>Planning</span><span class="track"><span class="fill" style="width:20%;display:block"></span></span><span class="n">1 of 5</span></div>
+        <div class="bar"><span>Exam result pressure</span><span class="track"><span class="fill" style="width:20%;display:block"></span></span><span class="n">1 of 5</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>University support</h3>
+      <p><strong>None of the four</strong> who answered had used their personal tutor or Wellbeing Services.</p>
+      <blockquote>I don't have a working relationship with my personal tutor, due to not having regular meetings with them.<cite>Survey respondent</cite></blockquote>
+      <blockquote>I don't think they're extremely effective.<cite>Survey respondent</cite></blockquote>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <h3>They already use AI to study</h3>
+      <p>Four of the five use ChatGPT, Claude or Gemini to summarise lectures, make flashcards and generate practice exam questions. Both people asked rated their comfort with an AI study tool 5 out of 5. They also raised clear worries:</p>
+      <blockquote>I'm worried it gives superficial responses or doesn't follow the structure of the lecture, so my learning could actually be further disrupted.<cite>Survey respondent</cite></blockquote>
+      <blockquote>Sometimes I'm scared it misses key info.<cite>Survey respondent</cite></blockquote>
+      <p class="small">Another respondent was worried about AI tools remembering and storing personal and sensitive information.</p>
+    </div>
+    <div class="panel">
+      <h3>The insight that changed my direction</h3>
+      <blockquote>I would review uni materials closer to when they get uploaded, rather than going to those materials later and needing to catch up.<cite>Survey respondent, asked "If you could change one thing about how you study or plan"</cite></blockquote>
+      <p>The other answers to that question said the same thing in different words: "start earlier", "stop procrastinating", "be more organised". The stress came from falling behind, not from having no one to talk to.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>What already exists</h3>
+    <div class="tablebox"><table>
+      <thead><tr><th>Tool</th><th>What it does well</th><th>What it misses for this problem</th></tr></thead>
+      <tbody>
+        <tr><td class="k">ChatGPT, Claude, Gemini</td><td>Explain concepts, make questions</td><td>Not linked to your course timetable; can be superficial; privacy worries</td></tr>
+        <tr><td class="k">Notion</td><td>Flexible planning</td><td>You have to build and maintain the plan yourself</td></tr>
+        <tr><td class="k">Forest</td><td>Focus timer for short sessions</td><td>Doesn't tell you what to work on</td></tr>
+        <tr><td class="k">Anki</td><td>Spaced-repetition flashcards</td><td>Cards are made by hand; no deadline planning</td></tr>
+        <tr><td class="k">Wellbeing Services</td><td>Real human support</td><td>Unused by everyone in my survey</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">The gap: nothing connects the lecture you were given this week to a small, doable plan.</p>
+  </div>
+  <p class="todo">Some background statistics on student stress in the UK and internationally, with references, to set your survey in a wider context.</p>
+</section>
+
+<!-- DEFINE: EDIT your "How might we" question, persona and success measures -->
+<section class="stage" id="define">
+  <div class="stage-head"><span class="stage-num">Stage 2</span><h2>Define: the problem worth solving</h2></div>
+  <p class="hmw">How might we help students keep up with lecture material week by week, so deadlines stop turning into crises?</p>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Who it's for</h3>
+      <p><strong>Sam, a third-year science student</strong> (a composite built from my survey). Sam uses ChatGPT for revision but never feels on top of the content. Sam leaves lectures until the week before a deadline and doesn't feel close enough to a personal tutor to ask for help.</p>
+    </div>
+    <div class="panel">
+      <h3>What success looks like</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>Measure</th><th>Starting point</th><th>Target after 4 weeks</th></tr></thead>
+        <tbody>
+          <tr><td>Self-rated study stress</td><td class="num">3.8 / 5</td><td class="num">3.0 / 5 or lower</td></tr>
+          <tr><td>Near-missed deadlines</td><td>"A few times a term" (1 of 2)</td><td>Never</td></tr>
+          <tr><td>Weekly lecture tasks completed</td><td>Not measured</td><td class="num">70% or more</td></tr>
+          <tr><td>Check-ins that lead to a Wellbeing link tap, when stress is 4+</td><td class="num">0 of 4 use support now</td><td>Any increase</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">The targets are proposals to test, not results.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IDEATE: EDIT the SCAMPER table rows and the counterargument -->
+<section class="stage" id="ideate">
+  <div class="stage-head"><span class="stage-num">Stage 3</span><h2>Ideate: from chatbot to planner</h2>
+  <p>I used SCAMPER on my first idea, an AI wellbeing chatbot, and checked each change against what students said.</p></div>
+  <div class="panel">
+    <div class="tablebox"><table>
+      <thead><tr><th>SCAMPER</th><th>Question I asked</th><th>What changed</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Substitute</td><td>What if it planned instead of chatted?</td><td>An open chat became a weekly plan</td></tr>
+        <tr><td class="k">Combine</td><td>What if AI worked from the course itself?</td><td>Tasks are built only from the lecture slides on Moodle, in their order</td></tr>
+        <tr><td class="k">Adapt</td><td>What already works for focus?</td><td>Short 15 to 25 minute sessions, like Forest</td></tr>
+        <tr><td class="k">Modify</td><td>How small can a task be?</td><td>Three small tasks per lecture, each with a time estimate</td></tr>
+        <tr><td class="k">Put to other use</td><td>Can a stress check-in do more?</td><td>A high score shrinks today's plan and offers Wellbeing support</td></tr>
+        <tr><td class="k">Eliminate</td><td>What do students distrust?</td><td>Removed open-ended chat and storage of personal data</td></tr>
+        <tr><td class="k">Reverse</td><td>What if the tool came to you?</td><td>It prompts you when a lecture is uploaded, before you fall behind</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>Which ideas students wanted</h3>
+      <p class="small">"Which would help you most? Pick up to 2" (2 responses)</p>
+      <div class="bars">
+        <div class="bar"><span>Smaller assignment steps</span><span class="track"><span class="fill" style="width:50%;display:block"></span></span><span class="n">1 of 2</span></div>
+        <div class="bar"><span>Check-in reminders</span><span class="track"><span class="fill" style="width:50%;display:block"></span></span><span class="n">1 of 2</span></div>
+        <div class="bar"><span>Quick stress reset</span><span class="track"><span class="fill" style="width:50%;display:block"></span></span><span class="n">1 of 2</span></div>
+        <div class="bar"><span>Pointer to uni support</span><span class="track"><span class="fill" style="width:0%;display:block"></span></span><span class="n">0 of 2</span></div>
+      </div>
+      <p>So the first three became core features. The Wellbeing link stays, but as a gentle option inside the check-in rather than a headline feature.</p>
+    </div>
+    <div class="panel">
+      <h3>Innovation type</h3>
+      <p>In Keeley's Ten Types of Innovation, SmallSteps is mainly a <strong>product system</strong> innovation. Its value comes from connecting things students already have: Moodle lecture uploads, their deadlines and an AI planner. The daily check-in adds <strong>customer engagement</strong>.</p>
+      <p class="todo">One or two sentences on any other module tools you used, such as a systems map or a persona.</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>The strongest objection: why not just use ChatGPT?</h3>
+    <p>Students already use general AI tools, and they are free. My survey suggests three reasons they are not enough here. They don't know your timetable, so they can't tell you what to do this week. Students worry they are superficial and miss key content. And they store conversations, which some students are uneasy about. SmallSteps answers each one: it works from your own lecture slides, it plans around your real deadlines, and it doesn't store anything personal.</p>
+    <p>A second objection is whether AI should be dealing with stress at all. SmallSteps doesn't try to be a counsellor. It shrinks the workload that causes the stress and points to real people when a student says they are struggling.</p>
+  </div>
+</section>
+
+<!-- PROTOTYPE: EDIT the text inside the phones freely. Keep every id="..." as it is, because the demo needs them. -->
+<section class="stage" id="prototype">
+  <div class="stage-head"><span class="stage-num">Stage 4</span><h2>Prototype: try SmallSteps</h2>
+  <p>Version 1 was the chatbot I started with. Version 2 is a working demo of SmallSteps, so you can tap through it. Tick tasks, rate your stress or try the 2-minute reset. This is example data, not a real course.</p></div>
+
+  <div class="demo">
+    <div>
+      <p class="eyebrow" style="text-align:center;margin-bottom:10px">Version 1 · before feedback</p>
+      <div class="phone"><div class="screen">
+        <div class="app-top"><small>MY FIRST IDEA</small><strong>Stress chatbot</strong></div>
+        <div class="app-body chat">
+          <span class="bub">Hi! How are you feeling today?</span>
+          <span class="bub me">Stressed. I've got 3 deadlines this week.</span>
+          <span class="bub">That sounds hard. Have you tried some deep breathing?</span>
+          <span class="bub me">...I still have 3 deadlines.</span>
+        </div>
+        <p class="note" style="padding:0 16px 18px">Treated the symptom, not the cause</p>
+      </div></div>
+    </div>
+
+    <div>
+      <p class="eyebrow" style="text-align:center;margin-bottom:10px">Version 2 · SmallSteps (interactive)</p>
+      <div class="phone"><div class="screen">
+        <div class="app-top"><small>SMALLSTEPS</small><strong id="screenTitle">This week</strong></div>
+
+        <div class="app-body" id="v-week">
+          <div class="card"><div class="lbl">New on Moodle</div><strong>Lecture 7 slides uploaded today</strong></div>
+          <strong>3 small tasks from these slides</strong>
+          <label class="task"><input type="checkbox" id="w1" checked><span>Skim slides 1 to 15 (20 min)</span></label>
+          <label class="task"><input type="checkbox" id="w2"><span>Make 5 flashcards on key terms (15 min)</span></label>
+          <label class="task"><input type="checkbox" id="w3"><span>Try the worked example on slide 22 (15 min)</span></label>
+          <div class="small" id="weekText" style="font-size:.8rem">Week progress: 1 of 3</div>
+          <div class="progress"><i id="weekBar"></i></div>
+          <p class="note">Built only from Lecture 7 slides, in their order</p>
+        </div>
+
+        <div class="app-body" id="v-deadline" hidden>
+          <div class="card coral"><strong>Lab report: due Thu 10 Dec</strong><div style="font-size:.85rem">8 days left: 5 small steps</div></div>
+          <label class="task"><input type="checkbox" id="d1" checked><span>Tue 2: Read the brief</span></label>
+          <label class="task"><input type="checkbox" id="d2"><span>Wed 3: Outline the sections</span></label>
+          <label class="task"><input type="checkbox" id="d3"><span>Fri 5: Draft the results</span></label>
+          <label class="task"><input type="checkbox" id="d4"><span>Sun 7: Intro and conclusion</span></label>
+          <label class="task"><input type="checkbox" id="d5"><span>Tue 9: Check references</span></label>
+          <button class="btn" id="startStep" type="button">Start next step (25 min)</button>
+          <div class="toast" id="stepToast" hidden></div>
+          <p class="note">Aims to finish a day early</p>
+        </div>
+
+        <div class="app-body" id="v-checkin" hidden>
+          <strong>How's your study stress today?</strong>
+          <div class="moods" role="group" aria-label="Stress from 1 to 5">
+            <button type="button" aria-pressed="false">1</button><button type="button" aria-pressed="false">2</button><button type="button" aria-pressed="false">3</button><button type="button" aria-pressed="true">4</button><button type="button" aria-pressed="false">5</button>
+          </div>
+          <p class="small" id="moodText" style="font-size:.85rem">A 4 today? Let's make today smaller.</p>
+          <button class="btn" id="resetBtn" type="button">2-minute reset</button>
+          <div id="breathBox" hidden><div class="breath run">breathe</div><p class="note">Breathe in as it grows, out as it shrinks</p></div>
+          <button class="btn soft" id="moveBtn" type="button">Move one task to tomorrow</button>
+          <div class="toast" id="moveToast" hidden>Moved "Try the worked example" to tomorrow. Today now has 1 task left.</div>
+          <div class="card" id="wellbeing" style="background:#fff;border:1px solid var(--line)">Want to talk to someone?<br><strong style="color:var(--accent)">Warwick Wellbeing Support ›</strong></div>
+          <p class="note">Private: nothing personal is stored</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-v="week" type="button">This week</button>
+          <button role="tab" aria-selected="false" data-v="deadline" type="button">Deadlines</button>
+          <button role="tab" aria-selected="false" data-v="checkin" type="button">Check-in</button>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>How feedback shaped it</h3>
+    <div class="tablebox"><table>
+      <thead><tr><th>Round</th><th>Who</th><th>What they said</th><th>What I changed</th></tr></thead>
+      <tbody>
+        <tr><td class="k">Pilot survey</td><td>3 students</td><td>Some questions were confusing or misleading</td><td>Reworded the questions; added course, year and feature questions</td></tr>
+        <tr><td class="k">Survey v2</td><td>5 students</td><td>Stress comes from workload, procrastination and falling behind; AI can be superficial and miss content</td><td>Chatbot became a planner that works only from lecture slides and stores nothing personal</td></tr>
+        <tr><td class="k">3-minute video</td><td>Tom</td><td colspan="2"><span class="todo" style="display:block">Tom's video feedback and what you changed because of it.</span></td></tr>
+        <tr><td class="k">Prototype test</td><td>3 to 5 people</td><td colspan="2"><span class="todo" style="display:block">Show people this demo, then record their reactions and one change you made.</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- VALUE: EDIT who benefits and how -->
+<section class="stage" id="value">
+  <div class="stage-head"><span class="stage-num">Value creation</span><h2>Who benefits, and how</h2></div>
+  <div class="grid2">
+    <div class="panel"><h3>Students</h3><p>Less last-minute catching up, fewer near-missed deadlines and lower day-to-day stress, all from course material they already have.</p></div>
+    <div class="panel"><h3>Universities</h3><p>Early signals of who is falling behind (shared only in anonymous, aggregate form), and a route that brings students to Wellbeing support sooner.</p></div>
+    <div class="panel"><h3>SDG 3 and SDG 4</h3><p>SDG 3 includes promoting mental health and well-being. SDG 4 includes equal access to quality tertiary education. SmallSteps targets a cause of student stress and helps students get more from their teaching.</p></div>
+    <div class="panel"><h3>How it could run</h3><p>Free for students, licensed to universities as part of their Moodle setup. That is a profit model innovation in Keeley's terms: the institution that benefits from better outcomes pays.</p></div>
+  </div>
+  <p class="todo">A global view: how this might work for international students or in other countries' university systems, and what you would test next.</p>
+</section>
+
+<!-- REFLECTION: EDIT. Replace the yellow box with your own <p>paragraphs</p> -->
+<section class="stage" id="reflection">
+  <div class="stage-head"><span class="stage-num">Reflection</span><h2>What I learned as an innovator</h2></div>
+  <p class="todo">Write this part in your own words. Prompts: What did you assume at the start? When did the evidence make you change direction, and how did that feel (your week 3 thoughts on determination versus changing direction)? What did the pilot survey teach you? What would you do differently, and what will you take forward?</p>
+</section>
+
+<!-- REFERENCES AND AI DECLARATION: EDIT. Add each reference as a new <li>...</li> -->
+<section class="stage" id="ai">
+  <div class="stage-head"><span class="stage-num">Sources</span><h2>References and AI declaration</h2></div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>References</h3>
+      <ol class="refs">
+        <li>United Nations, "The 17 Goals", https://sdgs.un.org/goals.</li>
+        <li>L. Keeley, R. Pikkel, B. Quinn and H. Walters, <em>Ten Types of Innovation: The Discipline of Building Breakthroughs</em>, Wiley, 2013.</li>
+        <li>O. Hatossy, "Study Habits and Stress" survey, primary data, November 2026 (n = 5).</li>
+      </ol>
+      <p class="todo">Any statistics or articles you add, with access dates. Check every reference yourself.</p>
+    </div>
+    <div class="panel">
+      <h3>AI declaration (AIAS level 4)</h3>
+      <p class="todo">Which tools you used (for example Claude), what you used them for (for example the survey wording, analysing results, drafting the mockups and building this website), and how you checked, edited or changed the output. Missing this counts as a non-submission.</p>
+    </div>
+  </div>
+</section>
+
+<footer>SmallSteps is a concept prototype for CH3G4 Innovation 101, University of Warwick, 2026. The demo uses example data.</footer>
+</div>
+
+<!-- DEMO CODE: do not edit below this line -->
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const titles={week:"This week",deadline:"Deadline planner",checkin:"Daily check-in"};
+  document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+    ['week','deadline','checkin'].forEach(v=>$('v-'+v).hidden=(v!==b.dataset.v));
+    $('screenTitle').textContent=titles[b.dataset.v];
+  }));
+  function week(){
+    const n=['w1','w2','w3'].filter(id=>$(id).checked).length;
+    $('weekText').textContent=n===3?'Week done. Nice work, see you at the next lecture.':'Week progress: '+n+' of 3';
+    $('weekBar').style.width=(n/3*100)+'%';
+  }
+  ['w1','w2','w3'].forEach(id=>$(id).addEventListener('change',week)); week();
+  $('startStep').addEventListener('click',()=>{
+    const next=['d1','d2','d3','d4','d5'].find(id=>!$(id).checked);
+    const t=$('stepToast'); t.hidden=false;
+    t.textContent=next?'Timer started: "'+$(next).nextElementSibling.textContent.replace(/^\w+ \d+: /,'')+'". 25 minutes, phone face down.':'All steps done. Submit early and enjoy the free day.';
+  });
+  const msgs={1:"A 1? Great. Keep your plan as it is.",2:"A 2. You're on track. Stick with today's tasks.",3:"A 3. Want to swap a task for a shorter one?",4:"A 4 today? Let's make today smaller.",5:"A 5 is a lot. Let's do just one small task, and think about talking to someone."};
+  document.querySelectorAll('.moods button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.moods button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('moodText').textContent=msgs[b.textContent];
+    $('wellbeing').style.borderColor=+b.textContent>=4?'var(--accent-2)':'var(--line)';
+  }));
+  $('resetBtn').addEventListener('click',()=>{const bx=$('breathBox');bx.hidden=!bx.hidden;$('resetBtn').textContent=bx.hidden?'2-minute reset':'Stop reset';});
+  $('moveBtn').addEventListener('click',()=>{$('moveToast').hidden=false;});
+})();
+</script>
+</body>
+</html>
